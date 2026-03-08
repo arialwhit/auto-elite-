@@ -1,84 +1,108 @@
-
 import React from 'react';
-import { Vehicle } from '../../types';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
+import { ArrowUpRight, Calendar, Car, CreditCard, DollarSign } from 'lucide-react';
 
-interface AdminDashboardProps {
-  vehicles: Vehicle[];
+interface DashboardStats {
+  totalInventory: number;
+  availableInventory: number;
+  soldInventory: number;
+  pendingBookings: number;
+  pendingFinancing: number;
+  totalRevenue: number;
 }
 
-const AdminDashboard: React.FC<AdminDashboardProps> = ({ vehicles }) => {
-  const topVehicles = [...vehicles].sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, 5);
-  
-  const stats = [
-    { title: 'Fleet Velocity', value: vehicles.length, color: 'bg-indigo-600', trend: 'Active' },
-    { title: 'Market Reach', value: vehicles.reduce((acc, v) => acc + (v.views || 0), 0).toLocaleString(), color: 'bg-emerald-600', trend: 'Total Views' },
-    { title: 'Lead Conv.', value: '14.2%', color: 'bg-amber-600', trend: '+2.1% week' },
-    { title: 'Projected ARR', value: '$8.4M', color: 'bg-rose-600', trend: 'Qualified' },
+interface AdminDashboardProps {
+  stats: DashboardStats;
+}
+
+const AdminDashboard: React.FC<AdminDashboardProps> = ({ stats }) => {
+  const cards = [
+    { label: 'Total Inventory', value: stats.totalInventory, icon: Car },
+    { label: 'Pending Bookings', value: stats.pendingBookings, icon: Calendar },
+    { label: 'Pending Financing', value: stats.pendingFinancing, icon: CreditCard },
+    { label: 'Revenue (Sold)', value: `$${stats.totalRevenue.toLocaleString()}`, icon: DollarSign },
   ];
 
-  const viewData = topVehicles.map(v => ({ name: v.model, views: v.views || 0 }));
-
   return (
-    <div className="space-y-12">
+    <div className="space-y-8">
       <div>
-        <h1 className="text-4xl font-black text-slate-900 uppercase tracking-tight">Intelligence Center</h1>
-        <p className="text-slate-500 font-medium">Real-time engagement and conversion analytics</p>
+        <h1 className="text-2xl font-bold text-gray-900">Dashboard Overview</h1>
+        <p className="text-gray-500 mt-1">Summary of inventory, bookings, and financing activity.</p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-        {stats.map((stat, i) => (
-          <div key={i} className="bg-white p-8 rounded-[2.5rem] shadow-sm border border-slate-100">
-            <div className={`${stat.color} w-12 h-12 rounded-2xl mb-6 shadow-lg`}></div>
-            <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">{stat.title}</p>
-            <div className="flex items-end gap-3">
-               <p className="text-3xl font-black text-slate-900 tracking-tighter">{stat.value}</p>
-               <span className="text-[10px] font-black text-emerald-500 pb-1">{stat.trend}</span>
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+        {cards.map((card) => (
+          <div key={card.label} className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+            <div className="flex items-center justify-between mb-3">
+              <div className="p-3 bg-blue-50 rounded-xl text-blue-600">
+                <card.icon size={22} />
+              </div>
+              <span className="inline-flex items-center text-xs font-bold text-green-600 bg-green-50 px-2 py-1 rounded-full">
+                <ArrowUpRight size={12} className="mr-1" /> Live
+              </span>
             </div>
+            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">{card.label}</p>
+            <h3 className="text-2xl font-bold text-gray-900 mt-1">{card.value}</h3>
           </div>
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div className="bg-white p-10 rounded-[3rem] border border-slate-100">
-          <h3 className="text-xl font-black uppercase mb-8">Asset Popularity (Views)</h3>
-          <div className="h-80">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={viewData}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                <XAxis dataKey="name" axisLine={false} tick={{fill: '#94a3b8', fontSize: 10, fontWeight: 800}} />
-                <YAxis axisLine={false} tick={{fill: '#94a3b8', fontSize: 10, fontWeight: 800}} />
-                <Tooltip />
-                <Bar dataKey="views" fill="#6366f1" radius={[8, 8, 0, 0]} barSize={32} />
-              </BarChart>
-            </ResponsiveContainer>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm lg:col-span-2">
+          <h3 className="font-bold text-gray-900 mb-5">Inventory Status</h3>
+          <div className="space-y-4">
+            <MetricBar
+              label="Available"
+              value={stats.availableInventory}
+              total={Math.max(stats.totalInventory, 1)}
+              color="bg-green-500"
+            />
+            <MetricBar
+              label="Sold"
+              value={stats.soldInventory}
+              total={Math.max(stats.totalInventory, 1)}
+              color="bg-blue-500"
+            />
+            <MetricBar
+              label="Other"
+              value={Math.max(stats.totalInventory - stats.availableInventory - stats.soldInventory, 0)}
+              total={Math.max(stats.totalInventory, 1)}
+              color="bg-orange-500"
+            />
           </div>
         </div>
 
-        <div className="bg-slate-900 p-10 rounded-[3rem] text-white">
-           <h3 className="text-xl font-black uppercase mb-8">Conversion Funnel</h3>
-           <div className="space-y-10">
-              {[
-                { label: 'Viewed Listing', count: '100%', color: 'bg-indigo-500' },
-                { label: 'Inquired / Chat', count: '45%', color: 'bg-indigo-400' },
-                { label: 'Booked Test Drive', count: '12%', color: 'bg-indigo-300' },
-                { label: 'Purchased', count: '3%', color: 'bg-emerald-500' }
-              ].map((item, i) => (
-                <div key={i} className="space-y-2">
-                  <div className="flex justify-between text-[10px] font-black uppercase tracking-widest text-slate-400">
-                    <span>{item.label}</span>
-                    <span>{item.count}</span>
-                  </div>
-                  <div className="h-2 w-full bg-white/10 rounded-full overflow-hidden">
-                    <div className={`h-full ${item.color}`} style={{ width: item.count }}></div>
-                  </div>
-                </div>
-              ))}
-           </div>
+        <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+          <h3 className="font-bold text-gray-900 mb-5">Quick Snapshot</h3>
+          <div className="space-y-4 text-sm">
+            <div className="flex justify-between">
+              <span className="text-gray-500">Available Vehicles</span>
+              <span className="font-bold text-gray-900">{stats.availableInventory}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-gray-500">Pending Bookings</span>
+              <span className="font-bold text-gray-900">{stats.pendingBookings}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-gray-500">Pending Financing</span>
+              <span className="font-bold text-gray-900">{stats.pendingFinancing}</span>
+            </div>
+          </div>
         </div>
       </div>
     </div>
   );
 };
+
+const MetricBar: React.FC<{ label: string; value: number; total: number; color: string }> = ({ label, value, total, color }) => (
+  <div>
+    <div className="flex justify-between text-sm mb-1">
+      <span className="text-gray-500 font-medium">{label}</span>
+      <span className="text-gray-900 font-bold">{value}</span>
+    </div>
+    <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+      <div className={`h-full ${color}`} style={{ width: `${Math.min((value / total) * 100, 100)}%` }}></div>
+    </div>
+  </div>
+);
 
 export default AdminDashboard;

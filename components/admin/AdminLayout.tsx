@@ -1,82 +1,92 @@
-import React from 'react';
+import React, { useState } from 'react';
 import * as ReactRouterDOM from 'react-router-dom';
 const { NavLink, Outlet, useNavigate } = ReactRouterDOM;
+import { Bell, Calendar, Car, CreditCard, LayoutDashboard, LogOut, Menu, Settings, X } from 'lucide-react';
 
 interface AdminLayoutProps {
-  onLogout: () => void;
+  onLogout: () => Promise<void> | void;
 }
 
 const AdminLayout: React.FC<AdminLayoutProps> = ({ onLogout }) => {
   const navigate = useNavigate();
-
-  const handleLogout = () => {
-    onLogout();
-    navigate('/');
-  };
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
   const navItems = [
-    { name: 'Dashboard', path: '/admin', icon: '📊' },
-    { name: 'Vehicles', path: '/admin/vehicles', icon: '🚗' },
-    { name: 'Bookings', path: '/admin/bookings', icon: '📅' },
-    { name: 'Financing', path: '/admin/financing', icon: '💰' },
-    { name: 'Site Settings', path: '/admin/settings', icon: '⚙️' },
+    { path: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { path: '/admin/vehicles', label: 'Vehicles', icon: Car },
+    { path: '/admin/bookings', label: 'Bookings', icon: Calendar },
+    { path: '/admin/financing', label: 'Financing', icon: CreditCard },
+    { path: '/admin/settings', label: 'Website Settings', icon: Settings },
   ];
 
+  const handleLogout = async () => {
+    await onLogout();
+    navigate('/admin/login');
+  };
+
   return (
-    <div className="flex h-screen bg-slate-50 overflow-hidden">
-      {/* Sidebar */}
-      <aside className="w-64 admin-sidebar-gradient flex flex-col text-white">
-        <div className="p-6">
-          <h1 className="text-2xl font-bold flex items-center">
-            <span className="mr-2">🛡️</span> AutoElite Admin
-          </h1>
+    <div className="min-h-screen bg-[#F8F9FA] flex text-[#1A1A1A] font-sans">
+      <aside
+        className={`${isSidebarOpen ? 'w-64' : 'w-20'} bg-white border-r border-gray-200 transition-all duration-300 flex flex-col fixed h-full z-50`}
+      >
+        <div className="p-6 flex items-center justify-between border-b border-gray-100">
+          {isSidebarOpen ? (
+            <span className="text-xl font-bold tracking-tight bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+              AutoElite Admin
+            </span>
+          ) : (
+            <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold">A</div>
+          )}
+          <button onClick={() => setIsSidebarOpen((prev) => !prev)} className="p-1 hover:bg-gray-100 rounded-md">
+            {isSidebarOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
         </div>
 
-        <nav className="flex-grow px-4 mt-6 space-y-2">
+        <nav className="flex-1 py-6 px-3 space-y-1 overflow-y-auto">
           {navItems.map((item) => (
             <NavLink
               key={item.path}
               to={item.path}
-              end={item.path === '/admin'}
-              className={({ isActive }) => 
-                `flex items-center space-x-3 px-4 py-3 rounded-xl transition-all ${
-                  isActive ? 'bg-white/20 font-bold' : 'hover:bg-white/10'
+              className={({ isActive }) =>
+                `w-full flex items-center p-3 rounded-xl transition-all group ${
+                  isActive ? 'bg-blue-50 text-blue-600 font-medium' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900'
                 }`
               }
             >
-              <span className="text-xl">{item.icon}</span>
-              <span>{item.name}</span>
+              <item.icon size={20} />
+              {isSidebarOpen && <span className="ml-3">{item.label}</span>}
             </NavLink>
           ))}
         </nav>
 
-        <div className="p-4 border-t border-white/10">
-          <button 
+        <div className="p-4 border-t border-gray-100">
+          <button
             onClick={handleLogout}
-            className="w-full flex items-center space-x-3 px-4 py-3 rounded-xl hover:bg-white/10 text-red-200 hover:text-red-100 transition-all"
+            className="w-full flex items-center p-3 text-red-500 hover:bg-red-50 rounded-xl transition-all"
           >
-            <span>🚪</span>
-            <span>Logout</span>
+            <LogOut size={20} />
+            {isSidebarOpen && <span className="ml-3 font-medium">Logout</span>}
           </button>
         </div>
       </aside>
 
-      {/* Main Content */}
-      <div className="flex-grow flex flex-col overflow-hidden">
-        <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-8">
-          <div className="text-slate-500 font-medium">Welcome back, Admin</div>
-          <div className="flex items-center space-x-4">
-            <button className="p-2 text-slate-400 hover:text-indigo-600">🔔</button>
-            <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-bold border-2 border-indigo-200">
-              AD
-            </div>
+      <main className={`flex-1 transition-all duration-300 ${isSidebarOpen ? 'ml-64' : 'ml-20'}`}>
+        <header className="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-8 sticky top-0 z-40">
+          <div>
+            <p className="text-xs text-gray-400 font-semibold uppercase tracking-wider">Control Panel</p>
+            <p className="text-sm font-semibold text-gray-700">AutoElite Operations Center</p>
           </div>
+
+          <button className="relative p-2 text-gray-500 hover:bg-gray-100 rounded-full transition-all">
+            <Bell size={20} />
+            <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
+          </button>
         </header>
 
-        <main className="flex-grow overflow-auto p-8">
+        <div className="p-8">
           <Outlet />
-        </main>
-      </div>
+        </div>
+      </main>
     </div>
   );
 };

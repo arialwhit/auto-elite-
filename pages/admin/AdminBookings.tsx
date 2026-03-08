@@ -1,75 +1,107 @@
+import React from 'react';
+import { CheckCircle2, Mail, Phone, XCircle } from 'lucide-react';
+import { Booking, Vehicle } from '../../types';
 
-import React, { useState } from 'react';
-import { Booking } from '../../types';
+interface AdminBookingsProps {
+  bookings: Booking[];
+  vehicles: Vehicle[];
+  onUpdateStatus: (id: string, status: Booking['status']) => Promise<void>;
+}
 
-const AdminBookings: React.FC = () => {
-  const [bookings, setBookings] = useState<Booking[]>([
-    { 
-        id: 'b1', 
-        vehicleId: 'v1', 
-        vehicleName: '2024 Audi R8 V10',
-        customerName: 'James Wilson', 
-        email: 'james@example.com', 
-        phone: '+123456789', 
-        driversLicense: 'DL9988221',
-        date: '2024-05-20', 
-        time: '14:00', 
-        location: 'Downtown Showroom',
-        status: 'pending' 
+const AdminBookings: React.FC<AdminBookingsProps> = ({ bookings, vehicles, onUpdateStatus }) => {
+  const getVehicleName = (booking: Booking) => {
+    if (booking.vehicleName) return booking.vehicleName;
+    const match = vehicles.find((vehicle) => vehicle.id === booking.vehicleId);
+    return match?.name || 'Unknown Vehicle';
+  };
+
+  const setStatus = async (id: string, status: Booking['status']) => {
+    try {
+      await onUpdateStatus(id, status);
+    } catch (error) {
+      console.error('Failed to update booking status', error);
+      window.alert('Unable to update booking status.');
     }
-  ]);
-
-  const updateStatus = (id: string, status: Booking['status']) => {
-    setBookings(prev => prev.map(b => b.id === id ? { ...b, status } : b));
   };
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-black uppercase text-slate-900">Appointment Ledger</h1>
-        <p className="text-slate-500 text-sm font-medium">Manage logistics and customer engagements</p>
+        <h1 className="text-2xl font-bold text-gray-900">Test Drive Bookings</h1>
+        <p className="text-gray-500 mt-1">Manage customer appointments and booking statuses.</p>
       </div>
 
-      <div className="bg-white rounded-[2rem] shadow-sm border border-slate-200 overflow-hidden">
-        <table className="w-full text-left">
-          <thead className="bg-slate-50 border-b border-slate-200">
-            <tr>
-              <th className="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Client & ID</th>
-              <th className="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Asset</th>
-              <th className="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Logistics</th>
-              <th className="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Status</th>
-              <th className="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Control</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {bookings.map(b => (
-              <tr key={b.id} className="hover:bg-slate-50 transition-colors">
-                <td className="px-8 py-6">
-                  <p className="font-black text-slate-900 uppercase text-xs">{b.customerName}</p>
-                  <p className="text-[10px] text-slate-400 font-bold">{b.email}</p>
-                  <p className="text-[10px] text-indigo-600 font-black uppercase mt-1">ID: {b.driversLicense}</p>
-                </td>
-                <td className="px-8 py-6 font-bold text-slate-700 text-xs uppercase">{b.vehicleName}</td>
-                <td className="px-8 py-6">
-                  <p className="font-bold text-slate-900 text-xs">{b.date} • {b.time}</p>
-                  <p className="text-[10px] text-slate-500 font-black uppercase">{b.location}</p>
-                </td>
-                <td className="px-8 py-6">
-                   <span className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-tighter ${
-                     b.status === 'approved' ? 'bg-emerald-100 text-emerald-600' : 
-                     b.status === 'rejected' ? 'bg-rose-100 text-rose-600' : 'bg-amber-100 text-amber-600'
-                   }`}>
-                     {b.status}
-                   </span>
-                </td>
-                <td className="px-8 py-6 text-right space-x-2">
-                   <button onClick={() => updateStatus(b.id, 'approved')} className="px-4 py-2 bg-emerald-50 text-emerald-600 text-[10px] font-black uppercase rounded-lg hover:bg-emerald-100">Approve</button>
-                   <button onClick={() => updateStatus(b.id, 'rejected')} className="px-4 py-2 bg-rose-50 text-rose-600 text-[10px] font-black uppercase rounded-lg hover:bg-rose-100">Reject</button>
-                </td>
+      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="bg-gray-50/50 border-b border-gray-100">
+                <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Customer</th>
+                <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Vehicle</th>
+                <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Date & Time</th>
+                <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Status</th>
+                <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Actions</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y divide-gray-50">
+              {bookings.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="px-6 py-12 text-center text-gray-400">No bookings found.</td>
+                </tr>
+              ) : (
+                bookings.map((booking) => (
+                  <tr key={booking.id} className="hover:bg-gray-50/50 transition-colors">
+                    <td className="px-6 py-4">
+                      <p className="text-sm font-bold text-gray-900">{booking.customerName}</p>
+                      <div className="flex flex-col text-xs text-gray-500 mt-1 gap-1">
+                        <span className="inline-flex items-center"><Mail size={12} className="mr-1" />{booking.email}</span>
+                        <span className="inline-flex items-center"><Phone size={12} className="mr-1" />{booking.phone}</span>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 text-sm font-medium text-gray-900">{getVehicleName(booking)}</td>
+                    <td className="px-6 py-4 text-sm text-gray-700">
+                      <p>{booking.date}</p>
+                      <p className="text-xs text-gray-500">{booking.time}</p>
+                    </td>
+                    <td className="px-6 py-4">
+                      <span
+                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                          booking.status === 'approved'
+                            ? 'bg-green-50 text-green-600'
+                            : booking.status === 'rejected'
+                              ? 'bg-red-50 text-red-600'
+                              : booking.status === 'rescheduled'
+                                ? 'bg-blue-50 text-blue-600'
+                                : 'bg-orange-50 text-orange-600'
+                        }`}
+                      >
+                        {booking.status}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={() => setStatus(booking.id, 'approved')}
+                          className="p-2 text-green-600 hover:bg-green-50 rounded-lg transition-all"
+                          title="Approve"
+                        >
+                          <CheckCircle2 size={16} />
+                        </button>
+                        <button
+                          onClick={() => setStatus(booking.id, 'rejected')}
+                          className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-all"
+                          title="Reject"
+                        >
+                          <XCircle size={16} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

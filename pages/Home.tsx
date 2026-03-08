@@ -2,16 +2,20 @@
 import React from 'react';
 import * as ReactRouterDOM from 'react-router-dom';
 const { Link } = ReactRouterDOM;
-import { Vehicle } from '../types';
+import { SiteSettings, Vehicle } from '../types';
 import { CATEGORIES } from '../constants';
 import VehicleCard from '../components/VehicleCard';
 
 interface HomeProps {
   vehicles: Vehicle[];
+  siteSettings: SiteSettings;
 }
 
-const Home: React.FC<HomeProps> = ({ vehicles }) => {
+const Home: React.FC<HomeProps> = ({ vehicles, siteSettings }) => {
   const featuredVehicles = vehicles.filter(v => v.isFeatured || v.status === 'available').slice(0, 3);
+  const heroParts = siteSettings.heroTitle.split(' ');
+  const heroFirstLine = heroParts.length > 2 ? heroParts.slice(0, 2).join(' ') : siteSettings.heroTitle;
+  const heroHighlight = heroParts.length > 2 ? heroParts.slice(2).join(' ') : '';
 
   const getCategoryCount = (catId: string) => {
     return vehicles.filter(v => v.category === catId).length;
@@ -23,20 +27,27 @@ const Home: React.FC<HomeProps> = ({ vehicles }) => {
       <section className="relative h-[85vh] flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0 z-0">
           <img 
-            src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&q=80&w=2000" 
+            src={siteSettings.heroImageUrl}
             alt="Premium Automotive Hero" 
             className="w-full h-full object-cover brightness-[0.35] scale-105"
           />
         </div>
         <div className="relative z-10 text-center text-white px-4 max-w-5xl">
           <div className="inline-block px-4 py-1.5 bg-indigo-600/20 backdrop-blur-md border border-indigo-500/30 rounded-full text-indigo-300 text-xs font-bold uppercase tracking-[0.2em] mb-8">
-            Welcome to the Elite Circle
+            {siteSettings.heroBadge}
           </div>
           <h1 className="text-6xl md:text-8xl font-black mb-8 tracking-tighter leading-[0.9]">
-            DRIVE THE <br/><span className="text-indigo-500">EXCEPTIONAL</span>
+            {heroHighlight ? (
+              <>
+                {heroFirstLine} <br/>
+                <span className="text-indigo-500">{heroHighlight}</span>
+              </>
+            ) : (
+              <span className="text-indigo-500">{heroFirstLine}</span>
+            )}
           </h1>
           <p className="text-lg md:text-2xl mb-12 text-slate-300 max-w-2xl mx-auto font-medium">
-            Curated premium inventory for the modern connoisseur. Experience unparalleled quality and service.
+            {siteSettings.heroSubtitle}
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-6">
             <Link to="/browse" className="px-10 py-5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl font-bold transition-all text-lg shadow-2xl shadow-indigo-600/20 active:scale-95">
@@ -50,7 +61,7 @@ const Home: React.FC<HomeProps> = ({ vehicles }) => {
       </section>
 
       {/* Categories Section - Re-styled as per video */}
-      <section className="max-w-7xl mx-auto px-4 py-24">
+      {siteSettings.sections.categoriesEnabled && <section className="max-w-7xl mx-auto px-4 py-24">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {CATEGORIES.map((cat) => (
             <Link 
@@ -78,10 +89,10 @@ const Home: React.FC<HomeProps> = ({ vehicles }) => {
             </Link>
           ))}
         </div>
-      </section>
+      </section>}
 
       {/* Special Offers Section - New as per video */}
-      <section className="bg-slate-50 py-24 border-y border-slate-200">
+      {siteSettings.sections.offersEnabled && <section className="bg-slate-50 py-24 border-y border-slate-200">
         <div className="max-w-7xl mx-auto px-4">
           <div className="text-center mb-16">
             <p className="text-[10px] font-black text-indigo-600 uppercase tracking-[0.3em] mb-3">Special Offers</p>
@@ -110,10 +121,10 @@ const Home: React.FC<HomeProps> = ({ vehicles }) => {
              </Link>
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* Why Choose Us Section - New as per video */}
-      <section className="py-24 max-w-7xl mx-auto px-4">
+      {siteSettings.sections.whyChooseUsEnabled && <section className="py-24 max-w-7xl mx-auto px-4">
         <div className="text-center mb-16">
           <p className="text-[10px] font-black text-indigo-600 uppercase tracking-[0.3em] mb-3">Why AutoElite</p>
           <h2 className="text-5xl font-black text-slate-900 uppercase tracking-tighter mb-4">Why Choose Us</h2>
@@ -135,10 +146,10 @@ const Home: React.FC<HomeProps> = ({ vehicles }) => {
             </div>
           ))}
         </div>
-      </section>
+      </section>}
 
       {/* Featured Vehicles - Updated existing section */}
-      <section className="bg-slate-900 py-24 overflow-hidden relative">
+      {siteSettings.sections.featuredEnabled && <section className="bg-slate-900 py-24 overflow-hidden relative">
         <div className="max-w-7xl mx-auto px-4 relative z-10">
           <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-6">
             <div>
@@ -164,10 +175,10 @@ const Home: React.FC<HomeProps> = ({ vehicles }) => {
             </div>
           )}
         </div>
-      </section>
+      </section>}
 
       {/* Testimonials Section - New as per video */}
-      <section className="py-24 max-w-7xl mx-auto px-4">
+      {siteSettings.sections.testimonialsEnabled && <section className="py-24 max-w-7xl mx-auto px-4">
         <div className="text-center mb-16">
           <p className="text-[10px] font-black text-indigo-600 uppercase tracking-[0.3em] mb-3">Testimonials</p>
           <h2 className="text-5xl font-black text-slate-900 uppercase tracking-tighter mb-4">What Our Customers Say</h2>
@@ -200,10 +211,10 @@ const Home: React.FC<HomeProps> = ({ vehicles }) => {
             </div>
           ))}
         </div>
-      </section>
+      </section>}
 
       {/* Ready to Find Your Dream Vehicle Banner - New as per video */}
-      <section className="max-w-7xl mx-auto px-4 py-24">
+      {siteSettings.sections.ctaEnabled && <section className="max-w-7xl mx-auto px-4 py-24">
         <div className="bg-slate-900 rounded-[4rem] p-16 md:p-24 text-center text-white relative overflow-hidden shadow-2xl">
           <div className="absolute inset-0 opacity-10 pointer-events-none">
             <div className="absolute top-0 left-0 w-full h-full" style={{ backgroundImage: 'radial-gradient(circle, #4f46e5 1px, transparent 1px)', backgroundSize: '40px 40px' }}></div>
@@ -221,7 +232,7 @@ const Home: React.FC<HomeProps> = ({ vehicles }) => {
             </div>
           </div>
         </div>
-      </section>
+      </section>}
     </div>
   );
 };
